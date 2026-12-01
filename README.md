@@ -88,3 +88,15 @@ Raw Execute URL:
 V3.1 แยกจาก branch V3 โดยไม่แก้ V2 หรือ V3 เดิม เพิ่มการตรวจว่าอุปกรณ์ต้องรองรับ Touch, ใช้ Touch-only สำหรับลากหน้าต่าง (ไม่รองรับเมาส์/คีย์บอร์ด), ใช้ TouchMoved/TouchEnded จับนิ้วเดียวกัน และ clamp ตำแหน่งหน้าต่างเมื่อ Viewport เปลี่ยนหรือ CurrentCamera ถูกแทนที่ มีการจัดวางสองคอลัมน์เมื่อเริ่มต้นในแนวนอน
 
 ระบบ FIRE/RELOAD/CROSSHAIR และ STOP ALL ยังคงพฤติกรรมเดิมจาก V3 การตรวจสอบ Source ไม่ใช่การทดสอบ runtime; ต้องทดสอบบน Delta Android Tablet โดยเฉพาะการหมุนจอและการลากหลายหน้าต่าง
+
+
+## V4 Team Display UI — Button Style Preview
+
+ไฟล์ทดลอง: `delta/ClientTest_Delta_TouchPanel_V4_TeamDisplay_UI.lua`
+
+Raw Execute URL:
+`https://raw.githubusercontent.com/dailizer33-cloud/Client-test/feature/delta-touch-panel-v4-team-display-ui/delta/ClientTest_Delta_TouchPanel_V4_TeamDisplay_UI.lua`
+
+เพิ่มหน้าต่าง TEAM DISPLAY พร้อมปุ่มขนาดใหญ่ทรงเกม (มุมโค้ง, ขอบสี, ไล่เฉด, ตัวอักษรขาวขอบดำ) และแยกสีชัดเจน: TEAM 1 สีเขียวนีออน, TEAM 2 สีส้ม, TARGET NAME สีเหลือง ปุ่มมีสถานะ ON/OFF, รองรับ Touch, มี LOCK/HIDE และเรียกคืนผ่าน WINDOWS
+
+ข้อจำกัดรุ่นนี้: เป็นการทำ UI และทดสอบสถานะปุ่มเท่านั้น ยังไม่ได้เชื่อมการแสดง Aura หรือ NameTag เข้ากับผู้เล่นจริง เนื่องจากต้องยืนยันการจับคู่ทีมในเกมก่อน
