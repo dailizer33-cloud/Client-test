@@ -80,12 +80,12 @@ if not guiParented then
     end
 end
 if not guiParented then
-    warn("[TAYJAY V6] UI parent failed: gethui/CoreGui/PlayerGui unavailable")
+    warn("[TAYJAY V7] UI parent failed: gethui/CoreGui/PlayerGui unavailable")
     return
 end
 
 
--- V6 tactical identity strip (decorative HUD; no game-state claims).
+-- V7 tactical identity strip (decorative HUD; no game-state claims).
 local brand=make("Frame",{Name="TacticalBrand",Size=UDim2.fromOffset(214,52),Position=UDim2.fromOffset(12,12),BackgroundColor3=Color3.fromRGB(8,15,12),BorderSizePixel=0},gui)
 round(brand,6); outline(brand,C.green); gradient(brand,Color3.fromRGB(31,55,39),Color3.fromRGB(5,10,8),90)
 local brandTitle=make("TextLabel",{Size=UDim2.new(1,-12,0,27),Position=UDim2.fromOffset(6,2),BackgroundTransparency=1,Text="TAYJAY  /  WAR MODE"},brand)
@@ -230,7 +230,7 @@ local holdW=createWindow("HOLD_SCREEN","HOLD SCREEN • TOUCH",C.yellow,220,340,
 holdW.action:Destroy()
 holdW.action=nil
 
-local holdState={enabled=false,active=false,touch=nil,camera=nil,oldType=nil,oldSubject=nil,baseCFrame=nil}
+local holdState={enabled=false,active=false,touch=nil,camera=nil,oldType=nil,oldSubject=nil,baseCFrame=nil,start=nil}
 S.holdSettings=holdState
 
 local holdToggle=make("TextButton",{
@@ -261,6 +261,7 @@ local function finishHold()
     holdState.oldType=nil
     holdState.oldSubject=nil
     holdState.baseCFrame=nil
+    holdState.start=nil
     holdPad.Text="PRESS & HOLD  ↔  DRAG VIEW"
     holdPad.BackgroundColor3=Color3.fromRGB(38,48,43)
 end
