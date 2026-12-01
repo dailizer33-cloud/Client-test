@@ -113,7 +113,7 @@ end
 local panel = make("Frame", {
     Name = "Panel",
     Size = UDim2.fromOffset(320, 244),
-    Position = UDim2.new(0.5, -160, 0.58, -122),
+    Position = UDim2.fromOffset(16, 80),
     BackgroundColor3 = Color3.fromRGB(16, 22, 16),
     BorderSizePixel = 0,
     Active = true,
@@ -398,4 +398,3 @@ function state.Stop()
 end
 
 refreshTool()
-setStatus("READY", GREEN)
