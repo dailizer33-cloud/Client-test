@@ -158,7 +158,7 @@ fireW.action.TextSize=22
 local hitboxW=createWindow("AUTO_HITBOX","AUTO HITBOX",C.yellow,220,70,190,188)
 hitboxW.action:Destroy()
 hitboxW.action=nil
-local hitboxState={enabled=false,size=1.0,enemyOnly=true}
+local hitboxState={enabled=false,size=1.0,teamFilter="ENEMY"}
 S.hitboxSettings=hitboxState
 local function hitboxButton(name,label,y,color)
     local b=make("TextButton",{Name=name,Size=UDim2.new(1,-14,0,34),Position=UDim2.fromOffset(7,y),BackgroundColor3=C.off,BorderSizePixel=0,AutoButtonColor=true,Text=label},hitboxW.frame)
@@ -180,9 +180,12 @@ track(hitboxSize.Activated:Connect(function()
     if hitboxState.size>2.5 then hitboxState.size=0.5 end
     hitboxSize.Text=string.format("DISPLAY SIZE  %.2fx",hitboxState.size)
 end))
+local teamFilterOptions={"ENEMY","ALLY","ALL"}
 track(hitboxTeam.Activated:Connect(function()
-    hitboxState.enemyOnly=not hitboxState.enemyOnly
-    hitboxTeam.Text=hitboxState.enemyOnly and "TEAM FILTER  ENEMY" or "TEAM FILTER  ALL"
+    local current=table.find(teamFilterOptions,hitboxState.teamFilter) or 1
+    current=(current%#teamFilterOptions)+1
+    hitboxState.teamFilter=teamFilterOptions[current]
+    hitboxTeam.Text="TEAM FILTER  "..hitboxState.teamFilter
 end))
 
 -- Team Display panel: brighter tablet controls; Team 1 and Team 2 are independent ON/OFF toggles.
