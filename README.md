@@ -60,3 +60,19 @@ Client ส่งเพียง `shotId`, `origin` และ `direction` เพ�
 - Crosshair เป็นเพียงตัวช่วยเล็งกลางจอ ไม่มี Aim Assist หรือการเล็งอัตโนมัติ
 - STOP ALL หยุดและล้างเฉพาะ Touch Panel V2 ไม่ได้ปิดระบบเกมหรือ Script อื่น
 - การตรวจสอบใน repository ไม่สามารถแทนการทดสอบจริงบนอุปกรณ์ Android/Delta ได้
+
+
+## Delta Android Touch Panel V3 — Independent Floating Windows
+
+ไฟล์ทดลอง: `delta/ClientTest_Delta_TouchPanel_V3.lua`
+
+Raw Execute URL:
+`https://raw.githubusercontent.com/dailizer33-cloud/Client-test/feature/delta-touch-panel-v3-independent/delta/ClientTest_Delta_TouchPanel_V3.lua`
+
+V3 แยก FIRE, RELOAD, CROSSHAIR, SIZE −, SIZE + และ STOP ALL เป็นหน้าต่างลอยคนละชิ้น แต่ละหน้าต่างมีแถบลาก, LOCK และ HIDE ของตัวเอง สามารถเปิดรายการ RESTORE WINDOWS เพื่อเรียกหน้าต่างที่ซ่อนกลับมาโดยไม่ย้ายหน้าต่างอื่น
+
+FIRE ใช้ Tool:Activate() เท่านั้น ส่วน RELOAD จะทำงานเมื่อ Tool มี BindableEvent ชื่อ Reload เท่านั้น Crosshair เป็นเส้นบอกตำแหน่งกลางจอ ไม่ใช่ Aim Assist
+
+STOP ALL หยุดเฉพาะ V3, ตัด Connections และลบ UI ที่ V3 สร้างไว้ ไม่แตะระบบอาวุธหรือ Script อื่น V2 ยังคงอยู่ใน branch เดิม และไม่มีการแก้ main
+
+ต้องทดสอบการลาก/ล็อก/ซ่อน/เรียกคืนแต่ละหน้าต่างและ STOP ALL บน Delta Android Tablet ก่อนนำไปใช้งานเป็นเวอร์ชันหลัก
