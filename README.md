@@ -76,3 +76,15 @@ FIRE ใช้ Tool:Activate() เท่านั้น ส่วน RELOAD จ�
 STOP ALL หยุดเฉพาะ V3, ตัด Connections และลบ UI ที่ V3 สร้างไว้ ไม่แตะระบบอาวุธหรือ Script อื่น V2 ยังคงอยู่ใน branch เดิม และไม่มีการแก้ main
 
 ต้องทดสอบการลาก/ล็อก/ซ่อน/เรียกคืนแต่ละหน้าต่างและ STOP ALL บน Delta Android Tablet ก่อนนำไปใช้งานเป็นเวอร์ชันหลัก
+
+
+## Delta Android Touch Panel V3.1 — Touch-only Responsive Tablet
+
+ไฟล์ทดลอง: `delta/ClientTest_Delta_TouchPanel_V3_1.lua`
+
+Raw Execute URL:
+`https://raw.githubusercontent.com/dailizer33-cloud/Client-test/feature/delta-touch-panel-v3-1-tablet-touch/delta/ClientTest_Delta_TouchPanel_V3_1.lua`
+
+V3.1 แยกจาก branch V3 โดยไม่แก้ V2 หรือ V3 เดิม เพิ่มการตรวจว่าอุปกรณ์ต้องรองรับ Touch, ใช้ Touch-only สำหรับลากหน้าต่าง (ไม่รองรับเมาส์/คีย์บอร์ด), ใช้ TouchMoved/TouchEnded จับนิ้วเดียวกัน และ clamp ตำแหน่งหน้าต่างเมื่อ Viewport เปลี่ยนหรือ CurrentCamera ถูกแทนที่ มีการจัดวางสองคอลัมน์เมื่อเริ่มต้นในแนวนอน
+
+ระบบ FIRE/RELOAD/CROSSHAIR และ STOP ALL ยังคงพฤติกรรมเดิมจาก V3 การตรวจสอบ Source ไม่ใช่การทดสอบ runtime; ต้องทดสอบบน Delta Android Tablet โดยเฉพาะการหมุนจอและการลากหลายหน้าต่าง
