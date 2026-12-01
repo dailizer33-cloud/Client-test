@@ -12,7 +12,7 @@ local CoreGui = game:GetService("CoreGui")
 local Teams = game:GetService("Teams")
 
 local player = Players.LocalPlayer
-if not player or not UserInputService.TouchEnabled then return end
+if not player then return end -- Render UI even if the executor reports TouchEnabled=false.
 
 local env = (type(getgenv) == "function" and getgenv()) or _G
 local KEY = "__CLIENT_TEST_DELTA_TOUCH_PANEL_V6_TACTICAL_HUD"
@@ -61,8 +61,29 @@ local gui=make("ScreenGui",{
     DisplayOrder=10000,ZIndexBehavior=Enum.ZIndexBehavior.Sibling
 })
 S.gui=gui
-local ok=pcall(function() gui.Parent=CoreGui end)
-if not ok or not gui.Parent then gui.Parent=player:WaitForChild("PlayerGui") end
+-- Delta-friendly GUI parenting: prefer executor UI container, then CoreGui, then PlayerGui.
+local guiParented=false
+if type(gethui)=="function" then
+    local success,container=pcall(gethui)
+    if success and container then
+        guiParented=pcall(function() gui.Parent=container end) and gui.Parent~=nil
+    end
+end
+if not guiParented then
+    local success=pcall(function() gui.Parent=CoreGui end)
+    guiParented=success and gui.Parent~=nil
+end
+if not guiParented then
+    local success,container=pcall(function() return player:WaitForChild("PlayerGui",10) end)
+    if success and container then
+        guiParented=pcall(function() gui.Parent=container end) and gui.Parent~=nil
+    end
+end
+if not guiParented then
+    warn("[TAYJAY V6] UI parent failed: gethui/CoreGui/PlayerGui unavailable")
+    return
+end
+
 
 -- V6 tactical identity strip (decorative HUD; no game-state claims).
 local brand=make("Frame",{Name="TacticalBrand",Size=UDim2.fromOffset(214,52),Position=UDim2.fromOffset(12,12),BackgroundColor3=Color3.fromRGB(8,15,12),BorderSizePixel=0},gui)
