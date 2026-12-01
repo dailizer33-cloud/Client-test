@@ -39,3 +39,24 @@ src/
 Client ส่งเพียง `shotId`, `origin` และ `direction` เพื่อสื่อเจตนาการยิงเท่านั้น Server จะไม่เชื่อ `damage`, `target`, `hitPosition` หรือชื่ออาวุธจาก Client และเป็นผู้คำนวณผลการชนกับความเสียหายทั้งหมด
 
 ระบบนี้เป็นตัวอย่างสำหรับเกมของผู้พัฒนาเอง ไม่ใช่สคริปต์ Executor หรือระบบดัก Remote ของเกมอื่น
+
+
+## Delta Android Tablet Touch Panel V2
+
+ไฟล์เสริมสำหรับทดสอบ UI ผ่าน Delta:
+`delta/ClientTest_Delta_TouchPanel_V2.lua`
+
+### วิธีใช้
+1. เปิด Client-test demo ใน Roblox และรอให้ตัวละครเกิด
+2. ถือ Tool ที่รองรับระบบยิงของโปรเจกต์
+3. รันไฟล์ V2 ผ่าน Delta
+4. ใช้ปุ่ม FIRE เพื่อเรียก `Tool:Activate()` ซึ่งส่งต่อไปยังระบบ ClientWeapon/BulletClient เดิม
+5. ใช้ LOCK เพื่อป้องกันการลากหน้าต่าง, ปุ่มย่อเพื่อเปิด Floating OPEN, และ STOP ALL เพื่อปิด UI พร้อมตัด Connection ที่ UI สร้างไว้
+
+### ขอบเขต
+- ไฟล์นี้เป็น UI ฝั่ง Client สำหรับเกมทดสอบที่ผู้พัฒนาเป็นเจ้าของ ไม่ได้เพิ่ม RemoteEvent หรือยิง Remote โดยตรง
+- ไม่แก้ `BulletClient.lua` หรือ `WeaponServer.server.lua`
+- RELOAD จะทำงานเฉพาะเมื่อ Tool มี `BindableEvent` ชื่อ `Reload`; โปรเจกต์ตัวอย่างปัจจุบันยังไม่มีระบบ Reload จึงอาจแสดงว่าไม่รองรับ
+- Crosshair เป็นเพียงตัวช่วยเล็งกลางจอ ไม่มี Aim Assist หรือการเล็งอัตโนมัติ
+- STOP ALL หยุดและล้างเฉพาะ Touch Panel V2 ไม่ได้ปิดระบบเกมหรือ Script อื่น
+- การตรวจสอบใน repository ไม่สามารถแทนการทดสอบจริงบนอุปกรณ์ Android/Delta ได้
