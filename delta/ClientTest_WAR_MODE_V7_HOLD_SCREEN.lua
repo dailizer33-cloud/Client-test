@@ -122,28 +122,28 @@ local function createWindow(id,label,accent,x,y,w,h)
     },gui)
     round(card,8); outline(card,accent); gradient(card,Color3.fromRGB(29,39,37),Color3.fromRGB(7,11,11),90)
     local head=make("Frame",{
-        Name="Header",Size=UDim2.new(1,0,0,31),BackgroundColor3=C.steel,
+        Name="Header",Size=UDim2.new(1,0,0,36),BackgroundColor3=C.steel,
         BorderSizePixel=0
     },card)
     round(head,8)
     local title=make("TextLabel",{
-        Name="DragHandle",Size=UDim2.new(1,-72,1,0),Position=UDim2.fromOffset(9,0),
+        Name="DragHandle",Size=UDim2.new(1,-78,1,0),Position=UDim2.fromOffset(9,0),
         Text=label,TextXAlignment=Enum.TextXAlignment.Left,Active=true
     },head)
     textStyle(title,12,accent)
     local lock=make("TextButton",{
-        Name="Lock",Size=UDim2.fromOffset(30,25),Position=UDim2.new(1,-65,0,3),
+        Name="Lock",Size=UDim2.fromOffset(34,30),Position=UDim2.new(1,-73,0,3),
         Text="UN",BackgroundColor3=C.yellow,BorderSizePixel=0,AutoButtonColor=true
     },head)
     textStyle(lock,10,C.dark); round(lock,5)
     local hide=make("TextButton",{
-        Name="Hide",Size=UDim2.fromOffset(27,25),Position=UDim2.new(1,-31,0,3),
+        Name="Hide",Size=UDim2.fromOffset(32,30),Position=UDim2.new(1,-35,0,3),
         Text="×",BackgroundColor3=C.orange,BorderSizePixel=0,AutoButtonColor=true
     },head)
     textStyle(hide,14,C.white); round(hide,5)
 
     local action=make("TextButton",{
-        Name="Action",Size=UDim2.new(1,-12,1,-39),Position=UDim2.fromOffset(6,35),
+        Name="Action",Size=UDim2.new(1,-12,1,-44),Position=UDim2.fromOffset(6,40),
         Text=label,BackgroundColor3=Color3.fromRGB(24,35,31),BorderSizePixel=0,AutoButtonColor=true
     },card)
     textStyle(action,16,C.white); round(action,6); outline(action,accent); gradient(action,Color3.fromRGB(38,57,47),Color3.fromRGB(10,16,15),90)
@@ -197,14 +197,14 @@ hitboxW.action=nil
 local hitboxState={enabled=false,size=1.0,teamFilter="ENEMY"}
 S.hitboxSettings=hitboxState
 local function hitboxButton(name,label,y,color)
-    local b=make("TextButton",{Name=name,Size=UDim2.new(1,-18,0,39),Position=UDim2.fromOffset(9,y),BackgroundColor3=Color3.fromRGB(24,34,31),BorderSizePixel=0,AutoButtonColor=true,Text=label},hitboxW.frame)
+    local b=make("TextButton",{Name=name,Size=UDim2.new(1,-18,0,44),Position=UDim2.fromOffset(9,y),BackgroundColor3=Color3.fromRGB(24,34,31),BorderSizePixel=0,AutoButtonColor=true,Text=label},hitboxW.frame)
     round(b,5); outline(b,color); gradient(b,Color3.fromRGB(37,53,45),Color3.fromRGB(12,18,17),90); textStyle(b,13,C.white)
     return b
 end
-local hitboxToggle=hitboxButton("HitboxToggle","◉  AUTO HITBOX     OFF",42,C.green)
-local hitboxSize=hitboxButton("HitboxSize","⌖  HITBOX DISPLAY SIZE   1.0x",91,C.yellow)
-local hitboxTeam=hitboxButton("EnemyFilter","♙  TEAM FILTER     ENEMY",140,C.orange)
-local hitboxNote=make("TextLabel",{Name="PrototypeNote",Size=UDim2.new(1,-18,0,34),Position=UDim2.fromOffset(9,188),BackgroundColor3=Color3.fromRGB(20,29,26),BorderSizePixel=0,Text="TARGET STATUS  •  VISUAL PREVIEW ONLY\nNO TARGET LOCK / AUTO FIRE",TextWrapped=true},hitboxW.frame)
+local hitboxToggle=hitboxButton("HitboxToggle","◉  AUTO HITBOX     OFF",40,C.green)
+local hitboxSize=hitboxButton("HitboxSize","⌖  HITBOX DISPLAY SIZE   1.0x",92,C.yellow)
+local hitboxTeam=hitboxButton("EnemyFilter","♙  TEAM FILTER     ENEMY",144,C.orange)
+local hitboxNote=make("TextLabel",{Name="PrototypeNote",Size=UDim2.new(1,-18,0,34),Position=UDim2.fromOffset(9,196),BackgroundColor3=Color3.fromRGB(20,29,26),BorderSizePixel=0,Text="TARGET STATUS  •  VISUAL PREVIEW ONLY\nNO TARGET LOCK / AUTO FIRE",TextWrapped=true},hitboxW.frame)
 round(hitboxNote,5); outline(hitboxNote,C.steel); textStyle(hitboxNote,9,C.yellow)
 track(hitboxToggle.Activated:Connect(function()
     hitboxState.enabled=not hitboxState.enabled
@@ -234,13 +234,13 @@ local holdState={enabled=false,active=false,touch=nil,camera=nil,oldType=nil,old
 S.holdSettings=holdState
 
 local holdToggle=make("TextButton",{
-    Name="HoldOn",Size=UDim2.new(1,-18,0,38),Position=UDim2.fromOffset(9,40),
+    Name="HoldOn",Size=UDim2.new(1,-18,0,44),Position=UDim2.fromOffset(9,38),
     BackgroundColor3=C.off,BorderSizePixel=0,Text="HOLD ON  •  OFF"
 },holdW.frame)
 round(holdToggle,6); outline(holdToggle,C.green); textStyle(holdToggle,13,C.white)
 
 local holdPad=make("TextButton",{
-    Name="PressAndHold",Size=UDim2.new(1,-18,0,46),Position=UDim2.fromOffset(9,84),
+    Name="PressAndHold",Size=UDim2.new(1,-18,0,50),Position=UDim2.fromOffset(9,90),
     BackgroundColor3=Color3.fromRGB(38,48,43),BorderSizePixel=0,
     Text="PRESS & HOLD  ↔  DRAG VIEW"
 },holdW.frame)
@@ -319,7 +319,7 @@ local refreshTeamVisuals
 local function makeDisplayButton(key,label,color,y)
     local on=displayState[key]
     local b=make("TextButton",{
-        Name=key,Size=UDim2.new(1,-14,0,38),Position=UDim2.fromOffset(7,y),
+        Name=key,Size=UDim2.new(1,-14,0,44),Position=UDim2.fromOffset(7,y),
         BackgroundColor3=on and color or C.off,BorderSizePixel=0,
         AutoButtonColor=false,Text=label.."  "..(on and "ON" or "OFF")
     },teamDisplayW.frame)
@@ -349,8 +349,8 @@ local function makeDisplayButton(key,label,color,y)
     return b
 end
 local team1Button=makeDisplayButton("team1","TEAM 1 AURA",C.green,31)
-local team2Button=makeDisplayButton("team2","TEAM 2 AURA",C.orange,75)
-makeDisplayButton("targetName","TARGET NAME",C.yellow,119)
+local team2Button=makeDisplayButton("team2","TEAM 2 AURA",C.orange,80)
+makeDisplayButton("targetName","TARGET NAME",C.yellow,129)
 
 -- Automatically map the first two actual game teams (alphabetical by name).
 -- If Teams service is empty, derive the list from current players' Team properties.
@@ -514,7 +514,7 @@ local function resizeWindow(win,w,h)
     win.width,win.height=w,h
     win.frame.Size=UDim2.fromOffset(w,h)
     if win.action and win.action.Parent then
-        win.action.Size=UDim2.new(1,-12,1,-39)
+        win.action.Size=UDim2.new(1,-12,1,-44)
     end
 end
 local function layoutTablet()
@@ -523,29 +523,29 @@ local function layoutTablet()
     lastLandscape=landscape
 
     local smallW=148
-    local smallH=76
+    local smallH=90
     local x1,x2=12,170
     local panelW=math.clamp(math.floor(v.X*0.31),240,286)
     local panelX=x2+smallW+12
     local teamX=panelX+panelW+12
     local teamW=math.clamp(v.X-teamX-8,180,220)
 
-    resizeWindow(fireW,smallW,86)
+    resizeWindow(fireW,smallW,92)
     resizeWindow(reloadW,smallW,smallH)
     resizeWindow(crossW,smallW,smallH)
     resizeWindow(stopW,smallW,smallH)
-    resizeWindow(sizeDownW,112,70)
-    resizeWindow(sizeUpW,112,70)
-    resizeWindow(hitboxW,panelW,244)
-    resizeWindow(holdW,panelW,142)
-    resizeWindow(teamDisplayW,teamW,188)
+    resizeWindow(sizeDownW,112,90)
+    resizeWindow(sizeUpW,112,90)
+    resizeWindow(hitboxW,panelW,246)
+    resizeWindow(holdW,panelW,150)
+    resizeWindow(teamDisplayW,teamW,196)
 
-    fireW.frame.Position=clampPos(x1,78,smallW,86)
+    fireW.frame.Position=clampPos(x1,78,smallW,92)
     reloadW.frame.Position=clampPos(x2,78,smallW,smallH)
     crossW.frame.Position=clampPos(x1,174,smallW,smallH)
     stopW.frame.Position=clampPos(x2,174,smallW,smallH)
-    sizeDownW.frame.Position=clampPos(x1,260,112,70)
-    sizeUpW.frame.Position=clampPos(x1+120,260,112,70)
+    sizeDownW.frame.Position=clampPos(x1,276,112,90)
+    sizeUpW.frame.Position=clampPos(x1+120,276,112,90)
 
     if landscape then
         hitboxW.frame.Position=clampPos(panelX,78,panelW,244)
