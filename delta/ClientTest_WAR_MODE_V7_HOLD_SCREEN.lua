@@ -88,12 +88,14 @@ end
 -- V7 tactical identity strip (decorative HUD; no game-state claims).
 local brand=make("Frame",{Name="TacticalBrand",Size=UDim2.fromOffset(214,52),Position=UDim2.fromOffset(12,12),BackgroundColor3=Color3.fromRGB(8,15,12),BorderSizePixel=0},gui)
 round(brand,6); outline(brand,C.green); gradient(brand,Color3.fromRGB(31,55,39),Color3.fromRGB(5,10,8),90)
+applyMainTayjayScale(brand)
 local brandTitle=make("TextLabel",{Size=UDim2.new(1,-12,0,27),Position=UDim2.fromOffset(6,2),BackgroundTransparency=1,Text="TAYJAY  /  WAR MODE"},brand)
 textStyle(brandTitle,16,C.green)
 local brandSub=make("TextLabel",{Size=UDim2.new(1,-12,0,17),Position=UDim2.fromOffset(6,29),BackgroundTransparency=1,Text="V7  •  TACTICAL TOUCH CONTROL"},brand)
 textStyle(brandSub,9,C.yellow)
 local hudTag=make("TextLabel",{Name="HudTag",Size=UDim2.fromOffset(174,26),Position=UDim2.new(0.5,-87,0,12),BackgroundColor3=Color3.fromRGB(9,16,14),BorderSizePixel=0,Text="FIELD CONTROL  //  READY"},gui)
 round(hudTag,5); outline(hudTag,C.green); textStyle(hudTag,10,C.green)
+applyMainTayjayScale(hudTag)
 
 local function viewport()
     local cam=workspace.CurrentCamera
@@ -102,6 +104,23 @@ end
 local function clampPos(x,y,w,h)
     local v=viewport()
     return UDim2.fromOffset(math.clamp(x,4,math.max(4,v.X-w-4)),math.clamp(y,4,math.max(4,v.Y-h-4)))
+end
+
+-- Match the original TAYJAY main-panel scale reference (700x490 base design).
+-- Compact factor keeps the detached V7 controls visually proportional to that main UI.
+local function applyMainTayjayScale(object)
+    local scaler=make("UIScale",{Name="MainTayjayScale",Scale=0.72},object)
+    local function updateScale()
+        local v=viewport()
+        local responsive=math.clamp(math.min(v.X/850,v.Y/620),0.48,1)
+        scaler.Scale=0.72*responsive
+    end
+    updateScale()
+    local cam=workspace.CurrentCamera
+    if cam then
+        track(cam:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale))
+    end
+    return scaler
 end
 
 local function equipped()
@@ -121,6 +140,7 @@ local function createWindow(id,label,accent,x,y,w,h)
         BackgroundColor3=C.dark,BorderSizePixel=0,Active=true
     },gui)
     round(card,8); outline(card,accent); gradient(card,Color3.fromRGB(29,39,37),Color3.fromRGB(7,11,11),90)
+    applyMainTayjayScale(card)
     local head=make("Frame",{
         Name="Header",Size=UDim2.new(1,0,0,36),BackgroundColor3=C.steel,
         BorderSizePixel=0
@@ -566,6 +586,7 @@ local dock=make("Frame",{
     BackgroundColor3=C.dark,BorderSizePixel=0,Visible=false
 },gui)
 round(dock,7); outline(dock,C.yellow); gradient(dock,Color3.fromRGB(28,40,36),Color3.fromRGB(7,12,11),90)
+applyMainTayjayScale(dock)
 local dockTitle=make("TextLabel",{
     Size=UDim2.new(1,-8,0,24),Position=UDim2.fromOffset(4,2),Text="RESTORE WINDOWS"
 },dock)
@@ -590,6 +611,7 @@ local dockToggle=make("TextButton",{
     Text="☷  WINDOWS",BackgroundColor3=C.orange,BorderSizePixel=0,AutoButtonColor=true
 },gui)
 textStyle(dockToggle,11,C.white); round(dockToggle,5); outline(dockToggle,C.yellow); gradient(dockToggle,Color3.fromRGB(255,169,45),Color3.fromRGB(109,45,12),90)
+applyMainTayjayScale(dockToggle)
 track(dockToggle.Activated:Connect(function() dock.Visible=not dock.Visible end))
 
 -- Keep every floating control reachable after orientation or viewport changes.
@@ -627,6 +649,7 @@ local cross=make("Frame",{
     Position=UDim2.new(0.5,-S.crosshairSize/2,0.5,-S.crosshairSize/2),
     BackgroundTransparency=1,BorderSizePixel=0
 },gui)
+applyMainTayjayScale(cross)
 local function drawCrosshair()
     for _,c in ipairs(cross:GetChildren()) do c:Destroy() end
     local n=S.crosshairSize
