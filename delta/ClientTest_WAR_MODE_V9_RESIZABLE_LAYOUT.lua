@@ -56,7 +56,7 @@ local function loadLayoutConfig()
     end
 end
 loadLayoutConfig()
-S.persistence = writeFile and "file" or "session"
+S.persistence = (readFile and writeFile) and "file" or "session"
 
 local C = {
     green=Color3.fromRGB(75,255,75),
@@ -166,7 +166,7 @@ local function saveCurrentLayout()
     layoutConfig.layouts[layoutOrientation()]=bucket
     env[CACHE_KEY]=layoutConfig
     local ok, encoded=pcall(function() return HttpService:JSONEncode(layoutConfig) end)
-    if ok and type(encoded)=="string" and writeFile then
+    if ok and type(encoded)=="string" and readFile and writeFile then
         local written=pcall(writeFile,CONFIG_PATH,encoded)
         S.persistence=written and "file" or "session"
     else
