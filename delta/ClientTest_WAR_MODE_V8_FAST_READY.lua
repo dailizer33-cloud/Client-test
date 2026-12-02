@@ -37,7 +37,7 @@ local function track(c)
     if c then table.insert(S.connections,c) end
     return c
 end
-local function bindButton(button,callback)
+local function bindButton(button,callback,key)
     if not button or not button:IsA("GuiButton") then
         table.insert(S.bindingErrors,"button missing")
         return nil
@@ -47,7 +47,8 @@ local function bindButton(button,callback)
         table.insert(S.bindingErrors,button.Name)
         return nil
     end
-    S.buttonBindings[button.Name]=(S.buttonBindings[button.Name] or 0)+1
+    local bindingKey=key or button.Name
+    S.buttonBindings[bindingKey]=(S.buttonBindings[bindingKey] or 0)+1
     return track(connection)
 end
 local function bindInput(object,eventName,callback)
@@ -717,8 +718,8 @@ local function reload()
     local success=pcall(function() event:Fire() end)
     status(reloadW,success and "RELOAD SENT" or "RELOAD ERROR",success and C.green or C.orange)
 end
-bindButton(fireW.action,fire)
-bindButton(reloadW.action,reload)
+bindButton(fireW.action,fire,"FIRE_ACTION")
+bindButton(reloadW.action,reload,"RELOAD_ACTION")
 bindButton(crossW.action,function()
     S.crosshairOn=not S.crosshairOn; cross.Visible=S.crosshairOn
     status(crossW,S.crosshairOn and "CROSSHAIR ON" or "CROSSHAIR OFF",C.yellow)
@@ -775,7 +776,7 @@ function S.Stop()
     if S.gui then pcall(function() S.gui:Destroy() end); S.gui=nil end
     if env[KEY]==S then env[KEY]=nil end
 end
-bindButton(stopW.action,S.Stop)
+bindButton(stopW.action,S.Stop,"STOP_ACTION")
 refreshTool()
 
 -- FAST READY: verify constructed controls and their actual event bindings, without startup sleeps.
@@ -786,14 +787,15 @@ local function runReadinessCheck()
     end
     add("GUI PARENT",guiParented and gui.Parent~=nil,"ScreenGui parented")
     add("WINDOWS",S.windows.FIRE~=nil and S.windows.RELOAD~=nil and S.windows.CROSSHAIR~=nil and S.windows.STOP~=nil,"Core windows exist")
-    add("FIRE",S.buttonBindings.Action and S.buttonBindings.Action>=1,"Fire action binding")
-    add("RELOAD",S.buttonBindings.Action and S.buttonBindings.Action>=2,"Reload action binding")
-    add("STOP ALL",S.buttonBindings.Action and S.buttonBindings.Action>=3,"Stop action binding")
-    add("HITBOX UI",S.buttonBindings.HitboxToggle and S.buttonBindings.HitboxSize and S.buttonBindings.EnemyFilter,"Hitbox controls bound")
-    add("HOLD ON",S.buttonBindings.HoldOn and S.buttonBindings.HoldOn>=1,"Hold toggle bound")
+    add("FIRE",S.buttonBindings.FIRE_ACTION==1,"Fire action binding")
+    add("RELOAD",S.buttonBindings.RELOAD_ACTION==1,"Reload action binding")
+    add("STOP ALL",S.buttonBindings.STOP_ACTION==1,"Stop action binding")
+    add("HITBOX UI",S.buttonBindings.HitboxToggle==1 and S.buttonBindings.HitboxSize==1 and S.buttonBindings.EnemyFilter==1,"Hitbox controls bound")
+    add("HOLD ON",S.buttonBindings.HoldOn==1,"Hold toggle bound")
     add("HOLD TOUCH",S.inputBindings["PressAndHold.InputBegan"] and S.inputBindings["PressAndHold.InputBegan"]>=1,"Press and hold input bound")
-    add("TEAM DISPLAY",S.buttonBindings.team1 and S.buttonBindings.team2 and S.buttonBindings.targetName,"Team display controls bound")
-    add("RESTORE DOCK",S.buttonBindings.WINDOWS and S.buttonBindings.WINDOWS>=1,"Window restore button bound")
+    add("TEAM DISPLAY",S.buttonBindings.team1==1 and S.buttonBindings.team2==1 and S.buttonBindings.targetName==1,"Team display controls bound")
+    add("RESTORE DOCK",S.buttonBindings.WINDOWS==1,"Window restore button bound")
+    add("CROSSHAIR",S.buttonBindings.Action==nil and S.windows.CROSSHAIR~=nil,"Crosshair window exists")
     add("CAMERA",workspace.CurrentCamera~=nil,"Camera available")
     add("BIND ERRORS",#S.bindingErrors==0,table.concat(S.bindingErrors,", "))
     local passed=0
