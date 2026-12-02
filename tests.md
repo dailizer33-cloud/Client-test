@@ -16,6 +16,11 @@ Specs อยู่ในตำแหน่งต่อไปนี้:
 - `FireRequest` และ `ShotConfirmed` เป็น `RemoteEvent`
 - non-Player caller ถูกปฏิเสธ
 - ไม่มี `DefenseTestCommand` ถูก expose เป็น RemoteEvent ให้ Client
+- payload ภายในหายไปหรือมี source ที่ไม่อยู่ใน allowlist
+- `shotId` ว่างหรือยาวเกิน 80 ตัวอักษร
+- direction เป็น zero vector หรือมีค่ามากผิดปกติ
+
+Server spec ใช้ Player ที่มีอยู่ใน test session เพื่อเรียก `ProcessServerShot` แต่ edge cases เหล่านี้ถูกตรวจให้จบก่อน character, cooldown, muzzle, raycast และ damage path จึงไม่ทำความเสียหายแก่ตัวละครหรือ dummy
 
 ## Client runner
 
