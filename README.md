@@ -11,6 +11,7 @@
 - Hitbox Debug แสดง Box, Sphere และ Capsule จาก snapshot ที่ Server ส่งเท่านั้น
 - ปุ่ม Hitbox Debug ใช้ได้เฉพาะผู้ดูแลที่กำหนดใน ServerScript
 - Server บันทึก collision log ที่ยืนยันแล้วลง DataStore แบบ batch เพื่อวิเคราะห์ย้อนหลัง
+- Client ส่ง telemetry แบบจำกัดความถี่เพื่อช่วยวิเคราะห์ prediction และความผิดปกติ โดย Server เป็นผู้ validate และบันทึก
 
 ## โครงสร้าง
 
@@ -20,7 +21,8 @@ src/
 │   ├── ClientModules/
 │   │   ├── Maid.lua
 │   │   ├── BulletClient.lua
-│   │   └── HitboxDebugVisualizer.lua
+│   │   ├── HitboxDebugVisualizer.lua
+│   │   └── ClientProtectionTelemetry.lua
 │   ├── Remotes/
 │   └── Effects/
 ├── StarterPlayerScripts/
@@ -29,7 +31,8 @@ src/
 └── ServerScriptService/
     ├── WeaponServer.server.lua
     ├── DebugHitbox.server.lua
-    └── HitboxCollisionLogger.lua
+    ├── HitboxCollisionLogger.lua
+    └── ClientProtectionReceiver.server.lua
 ```
 
 ## การติดตั้ง
@@ -99,3 +102,17 @@ Client ของระบบอาวุธส่งเพียง `shotId`, `o
 - DataStore ไม่เหมาะกับ analytics ปริมาณสูงมาก หากเกมมี collision จำนวนมากควรส่งไป backend/analytics service แยกต่างหาก
 - Log มาจาก Server เท่านั้น Client ไม่สามารถสร้างหรือแก้ผล collision ได้
 - ระบบ flush ทุก 15 วินาทีและพยายาม flush เพิ่มตอนเซิร์ฟเวอร์ปิด โดยมีเวลาสูงสุด 8 วินาที
+
+## Client Protection Telemetry
+
+Client ไม่สามารถเขียน DataStore โดยตรงและไม่ควรถูกใช้เป็นหลักฐานลงโทษผู้เล่น เพราะ Client สามารถถูกแก้ไขได้ ระบบ `ClientProtectionTelemetry.lua` จึงทำหน้าที่เก็บสัญญาณเชิงวินิจฉัยที่ไม่อ่อนไหว เช่น:
+
+- `prediction_timeout`
+- `prediction_rejected`
+- `server_payload_invalid`
+- `local_validation_failed`
+- `client_cleanup`
+
+ข้อมูลถูกจำกัดคิวและความถี่ที่ Client ก่อนส่งผ่าน `ClientProtectionEvent` จากนั้น `ClientProtectionReceiver.server.lua` จะตรวจชนิด event, จำกัดความถี่ซ้ำฝั่ง Server, ตัดข้อความให้สั้น และส่งเข้า `HitboxCollisionLogger` ด้วย `source = "client_telemetry"`
+
+Telemetry นี้ใช้เพื่อดูแนวโน้ม เช่น prediction ถูกปฏิเสธบ่อยผิดปกติ, payload ที่ไม่ตรง schema หรือ lifecycle ที่ cleanup ไม่ครบ ไม่ควรใช้ event จาก Client เพียงอย่างเดียวเพื่อ kick, ban หรือสรุปว่าเป็นการโกง ต้องใช้หลักฐานจาก Server-authoritative validation ประกอบเสมอ

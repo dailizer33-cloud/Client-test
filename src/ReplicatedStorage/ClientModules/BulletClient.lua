@@ -7,6 +7,7 @@ local HttpService = game:GetService("HttpService")
 local Debris = game:GetService("Debris")
 
 local Maid = require(script.Parent:WaitForChild("Maid"))
+local ClientProtectionTelemetry = require(script.Parent:WaitForChild("ClientProtectionTelemetry"))
 local localPlayer = Players.LocalPlayer
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
@@ -119,6 +120,7 @@ function BulletClient:_render()
 		end
 		local elapsed = now - bullet.startedAt
 		if bullet.predicted and elapsed > MAX_PENDING_TIME then
+			ClientProtectionTelemetry.Report("prediction_timeout", {shotId = id})
 			self:_remove(id)
 			continue
 		end
@@ -133,11 +135,21 @@ function BulletClient:_onConfirmed(data: any)
 	if type(data) ~= "table" or type(data.shotId) ~= "string" then return end
 	local id = data.shotId
 	if data.accepted ~= true then
+		ClientProtectionTelemetry.Report("prediction_rejected", {
+			shotId = id,
+			reason = type(data.reason) == "string" and data.reason or "unknown",
+		})
 		self:_remove(id)
 		return
 	end
-	if typeof(data.origin) ~= "Vector3" or typeof(data.endPosition) ~= "Vector3" then return end
-	if not finiteVector(data.origin) or not finiteVector(data.endPosition) then return end
+	if typeof(data.origin) ~= "Vector3" or typeof(data.endPosition) ~= "Vector3" then
+		ClientProtectionTelemetry.Report("server_payload_invalid", {detail = "missing_vector"})
+		return
+	end
+	if not finiteVector(data.origin) or not finiteVector(data.endPosition) then
+		ClientProtectionTelemetry.Report("server_payload_invalid", {detail = "non_finite_vector"})
+		return
+	end
 	local existing = self._bullets[id]
 	if data.shooterUserId == localPlayer.UserId then
 		if existing then
@@ -164,6 +176,8 @@ end
 
 function BulletClient:Destroy()
 	for id in pairs(self._bullets) do self:_remove(id) end
+	ClientProtectionTelemetry.Report("client_cleanup", {detail = "bullet_client_destroy"})
+	ClientProtectionTelemetry.Flush()
 	self._maid:Destroy()
 end
 
