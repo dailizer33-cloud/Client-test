@@ -543,7 +543,18 @@ for i,id in ipairs(order) do
     restoreButtons[id]=b
     track(b.Activated:Connect(function()
         local win=S.windows[id]
-        if win then win.hidden=false; win.frame.Visible=true end
+        if win then
+            if viewport().X<viewport().Y and (id=="AUTO_HITBOX" or id=="HOLD_SCREEN" or id=="TEAM_DISPLAY") then
+                for _,otherId in ipairs({"AUTO_HITBOX","HOLD_SCREEN","TEAM_DISPLAY"}) do
+                    local other=S.windows[otherId]
+                    if other then other.hidden=true; other.frame.Visible=false end
+                end
+                local w,h=win.frame.AbsoluteSize.X,win.frame.AbsoluteSize.Y
+                win.frame.Position=clampPos(6,76,w,h)
+            end
+            win.hidden=false
+            win.frame.Visible=true
+        end
     end))
 end
 local dockToggle=make("TextButton",{
@@ -594,8 +605,8 @@ local function layoutWindows()
             end
         end
     else
-        -- Portrait: use two narrow action columns; the three configuration panels
-        -- remain separate and can be moved into view with their own drag handles.
+        -- Portrait: keep the six primary controls in two columns. Large panels are
+        -- parked in the restore dock so they cannot overlap the primary touch targets.
         local colW=132
         local x1=6
         local x2=math.max(144,math.floor(v.X*0.5))
@@ -615,16 +626,14 @@ local function layoutWindows()
             local second=S.windows[row[2]]
             y=y+math.max(first and first.frame.AbsoluteSize.Y or 64,second and second.frame.AbsoluteSize.Y or 64)+gap
         end
-        local panelY=y+4
         for _,id in ipairs({"AUTO_HITBOX","HOLD_SCREEN","TEAM_DISPLAY"}) do
             local win=S.windows[id]
             if win then
-                local w=win.frame.AbsoluteSize.X
-                local h=win.frame.AbsoluteSize.Y
-                win.frame.Position=clampPos(6,panelY,w,h)
-                panelY=panelY+h+gap
+                win.hidden=true
+                win.frame.Visible=false
             end
         end
+        dock.Visible=true
     end
     fitObject(dock)
     fitObject(dockToggle)
