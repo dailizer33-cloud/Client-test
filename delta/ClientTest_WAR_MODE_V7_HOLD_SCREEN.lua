@@ -548,9 +548,9 @@ local function layoutTablet()
     sizeUpW.frame.Position=clampPos(x1+120,276,112,90)
 
     if landscape then
-        hitboxW.frame.Position=clampPos(panelX,78,panelW,244)
-        holdW.frame.Position=clampPos(panelX,340,panelW,142)
-        teamDisplayW.frame.Position=clampPos(teamX,78,teamW,188)
+        hitboxW.frame.Position=clampPos(panelX,78,panelW,246)
+        holdW.frame.Position=clampPos(panelX,340,panelW,150)
+        teamDisplayW.frame.Position=clampPos(teamX,78,teamW,196)
     else
         -- Portrait tablets retain the same three-column touch layout where width allows.
         hitboxW.frame.Position=clampPos(panelX,78,panelW,244)
