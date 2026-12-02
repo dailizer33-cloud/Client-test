@@ -85,18 +85,6 @@ if not guiParented then
 end
 
 
--- V7 tactical identity strip (decorative HUD; no game-state claims).
-local brand=make("Frame",{Name="TacticalBrand",Size=UDim2.fromOffset(214,52),Position=UDim2.fromOffset(12,12),BackgroundColor3=Color3.fromRGB(8,15,12),BorderSizePixel=0},gui)
-round(brand,6); outline(brand,C.green); gradient(brand,Color3.fromRGB(31,55,39),Color3.fromRGB(5,10,8),90)
-applyMainTayjayScale(brand)
-local brandTitle=make("TextLabel",{Size=UDim2.new(1,-12,0,27),Position=UDim2.fromOffset(6,2),BackgroundTransparency=1,Text="TAYJAY  /  WAR MODE"},brand)
-textStyle(brandTitle,16,C.green)
-local brandSub=make("TextLabel",{Size=UDim2.new(1,-12,0,17),Position=UDim2.fromOffset(6,29),BackgroundTransparency=1,Text="V7  •  TACTICAL TOUCH CONTROL"},brand)
-textStyle(brandSub,9,C.yellow)
-local hudTag=make("TextLabel",{Name="HudTag",Size=UDim2.fromOffset(174,26),Position=UDim2.new(0.5,-87,0,12),BackgroundColor3=Color3.fromRGB(9,16,14),BorderSizePixel=0,Text="FIELD CONTROL  //  READY"},gui)
-round(hudTag,5); outline(hudTag,C.green); textStyle(hudTag,10,C.green)
-applyMainTayjayScale(hudTag)
-
 local function viewport()
     local cam=workspace.CurrentCamera
     return cam and cam.ViewportSize or Vector2.new(900,650)
@@ -122,6 +110,18 @@ local function applyMainTayjayScale(object)
     end
     return scaler
 end
+
+-- V7 tactical identity strip (decorative HUD; no game-state claims).
+local brand=make("Frame",{Name="TacticalBrand",Size=UDim2.fromOffset(214,52),Position=UDim2.fromOffset(12,12),BackgroundColor3=Color3.fromRGB(8,15,12),BorderSizePixel=0},gui)
+round(brand,6); outline(brand,C.green); gradient(brand,Color3.fromRGB(31,55,39),Color3.fromRGB(5,10,8),90)
+applyMainTayjayScale(brand)
+local brandTitle=make("TextLabel",{Size=UDim2.new(1,-12,0,27),Position=UDim2.fromOffset(6,2),BackgroundTransparency=1,Text="TAYJAY  /  WAR MODE"},brand)
+textStyle(brandTitle,16,C.green)
+local brandSub=make("TextLabel",{Size=UDim2.new(1,-12,0,17),Position=UDim2.fromOffset(6,29),BackgroundTransparency=1,Text="V7  •  TACTICAL TOUCH CONTROL"},brand)
+textStyle(brandSub,9,C.yellow)
+local hudTag=make("TextLabel",{Name="HudTag",Size=UDim2.fromOffset(174,26),Position=UDim2.new(0.5,-87,0,12),BackgroundColor3=Color3.fromRGB(9,16,14),BorderSizePixel=0,Text="FIELD CONTROL  //  READY"},gui)
+round(hudTag,5); outline(hudTag,C.green); textStyle(hudTag,10,C.green)
+applyMainTayjayScale(hudTag)
 
 local function equipped()
     local ch=player.Character
