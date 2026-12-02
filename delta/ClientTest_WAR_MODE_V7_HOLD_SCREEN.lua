@@ -148,7 +148,7 @@ local function createWindow(id,label,accent,x,y,w,h)
     },card)
     textStyle(action,16,C.white); round(action,6); outline(action,accent); gradient(action,Color3.fromRGB(38,57,47),Color3.fromRGB(10,16,15),90)
 
-    local win={id=id,frame=card,action=action,lock=lock,hidden=false,locked=false}
+    local win={id=id,frame=card,action=action,lock=lock,hidden=false,locked=false,width=w,height=h}
     S.windows[id]=win
     track(lock.Activated:Connect(function()
         win.locked=not win.locked
@@ -169,7 +169,7 @@ local function createWindow(id,label,accent,x,y,w,h)
         if not dragging or win.locked or i~=touchInput or not start or not p0 then return end
         local now=Vector2.new(i.Position.X,i.Position.Y)
         local d=now-start
-        card.Position=clampPos(p0.X.Offset+d.X,p0.Y.Offset+d.Y,w,h)
+        card.Position=clampPos(p0.X.Offset+d.X,p0.Y.Offset+d.Y,win.width,win.height)
     end))
     track(UserInputService.TouchEnded:Connect(function(i)
         if i==touchInput then
@@ -507,19 +507,58 @@ track(Teams.ChildRemoved:Connect(function()
 end))
 refreshTeamVisuals()
 
--- Landscape tablet layout: two columns keep all touch targets visible.
-do
-    local v=viewport()
-    if v.X>v.Y then
-        local x1,x2=12,154
-        fireW.frame.Position=clampPos(x1,78,132,86)
-        reloadW.frame.Position=clampPos(x2,78,132,70)
-        crossW.frame.Position=clampPos(x1,174,132,70)
-        stopW.frame.Position=clampPos(x2,174,132,68)
-        sizeDownW.frame.Position=clampPos(x1,254,96,64)
-        sizeUpW.frame.Position=clampPos(x2,254,96,64)
+-- Responsive tablet layout: touch targets stay separated in both orientations.
+-- Reflow only when orientation changes; manual dragging remains respected otherwise.
+local lastLandscape=nil
+local function resizeWindow(win,w,h)
+    win.width,win.height=w,h
+    win.frame.Size=UDim2.fromOffset(w,h)
+    if win.action and win.action.Parent then
+        win.action.Size=UDim2.new(1,-12,1,-39)
     end
 end
+local function layoutTablet()
+    local v=viewport()
+    local landscape=v.X>v.Y
+    lastLandscape=landscape
+
+    local smallW=148
+    local smallH=76
+    local x1,x2=12,170
+    local panelW=math.clamp(math.floor(v.X*0.31),240,286)
+    local panelX=x2+smallW+12
+    local teamX=panelX+panelW+12
+    local teamW=math.clamp(v.X-teamX-8,180,220)
+
+    resizeWindow(fireW,smallW,86)
+    resizeWindow(reloadW,smallW,smallH)
+    resizeWindow(crossW,smallW,smallH)
+    resizeWindow(stopW,smallW,smallH)
+    resizeWindow(sizeDownW,112,70)
+    resizeWindow(sizeUpW,112,70)
+    resizeWindow(hitboxW,panelW,244)
+    resizeWindow(holdW,panelW,142)
+    resizeWindow(teamDisplayW,teamW,188)
+
+    fireW.frame.Position=clampPos(x1,78,smallW,86)
+    reloadW.frame.Position=clampPos(x2,78,smallW,smallH)
+    crossW.frame.Position=clampPos(x1,174,smallW,smallH)
+    stopW.frame.Position=clampPos(x2,174,smallW,smallH)
+    sizeDownW.frame.Position=clampPos(x1,260,112,70)
+    sizeUpW.frame.Position=clampPos(x1+120,260,112,70)
+
+    if landscape then
+        hitboxW.frame.Position=clampPos(panelX,78,panelW,244)
+        holdW.frame.Position=clampPos(panelX,340,panelW,142)
+        teamDisplayW.frame.Position=clampPos(teamX,78,teamW,188)
+    else
+        -- Portrait tablets retain the same three-column touch layout where width allows.
+        hitboxW.frame.Position=clampPos(panelX,78,panelW,244)
+        holdW.frame.Position=clampPos(panelX,340,panelW,142)
+        teamDisplayW.frame.Position=clampPos(teamX,78,teamW,188)
+    end
+end
+layoutTablet()
 
 -- Restore dock: hidden windows can be shown individually without moving others.
 local dock=make("Frame",{
@@ -561,6 +600,9 @@ local function fitObject(obj)
     obj.Position=clampPos(p.X,p.Y,s.X,s.Y)
 end
 local function fitAll()
+    local v=viewport()
+    local landscape=v.X>v.Y
+    if lastLandscape~=nil and landscape~=lastLandscape then layoutTablet() end
     for _,win in pairs(S.windows) do fitObject(win.frame) end
     fitObject(dock)
     fitObject(dockToggle)
