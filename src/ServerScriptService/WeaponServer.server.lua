@@ -2,6 +2,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local HitboxCollisionLogger = require(script.Parent:WaitForChild("HitboxCollisionLogger"))
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local FireRequest = Remotes:WaitForChild("FireRequest")
@@ -81,7 +82,39 @@ FireRequest.OnServerEvent:Connect(function(player: Player, data: any)
 	if result then
 		local model = result.Instance:FindFirstAncestorOfClass("Model")
 		local targetHumanoid = model and model:FindFirstChildOfClass("Humanoid")
-		if targetHumanoid and model ~= character and targetHumanoid.Health > 0 then targetHumanoid:TakeDamage(config.damage) end
+		if targetHumanoid and model ~= character and targetHumanoid.Health > 0 then
+			local targetPlayer = Players:GetPlayerFromCharacter(model)
+			local hitboxId = result.Instance:GetAttribute("HitboxId")
+			if type(hitboxId) ~= "string" or #hitboxId == 0 then
+				hitboxId = result.Instance.Name
+			end
+
+			local shape = result.Instance:GetAttribute("DebugShape")
+			if type(shape) ~= "string" then
+				shape = "Unknown"
+			end
+
+			HitboxCollisionLogger.Log({
+				eventId = data.shotId,
+				timestamp = os.time(),
+				shooterUserId = player.UserId,
+				targetUserId = targetPlayer and targetPlayer.UserId or nil,
+				targetModel = model.Name,
+				weapon = tool.Name,
+				hitboxId = hitboxId,
+				shape = shape,
+				hitPart = result.Instance.Name,
+				position = {
+					x = result.Position.X,
+					y = result.Position.Y,
+					z = result.Position.Z,
+				},
+				distance = (result.Position - origin).Magnitude,
+				damage = config.damage,
+			})
+
+			targetHumanoid:TakeDamage(config.damage)
+		end
 	end
 end)
 

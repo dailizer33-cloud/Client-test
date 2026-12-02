@@ -10,6 +10,7 @@
 - `Maid` จัดการ Connection และ cleanup ของ Client
 - Hitbox Debug แสดง Box, Sphere และ Capsule จาก snapshot ที่ Server ส่งเท่านั้น
 - ปุ่ม Hitbox Debug ใช้ได้เฉพาะผู้ดูแลที่กำหนดใน ServerScript
+- Server บันทึก collision log ที่ยืนยันแล้วลง DataStore แบบ batch เพื่อวิเคราะห์ย้อนหลัง
 
 ## โครงสร้าง
 
@@ -27,7 +28,8 @@ src/
 │   └── HitboxDebugController.client.lua
 └── ServerScriptService/
     ├── WeaponServer.server.lua
-    └── DebugHitbox.server.lua
+    ├── DebugHitbox.server.lua
+    └── HitboxCollisionLogger.lua
 ```
 
 ## การติดตั้ง
@@ -44,6 +46,7 @@ src/
    - `Radius`: number สำหรับ Sphere/Capsule (ถ้าไม่ตั้งจะใช้ขนาดของ Part)
    - `Height`: number สำหรับ Capsule (ต้องไม่น้อยกว่า `Radius * 2`)
 8. วางไฟล์ตาม hierarchy ในโฟลเดอร์ `src`
+9. เปิด **Game Settings > Security > Enable Studio Access to API Services** เฉพาะใน place สำหรับทดสอบ DataStore และตรวจว่าประสบการณ์ที่เผยแพร่แล้วมี DataStore policy ที่เหมาะสม
 
 ## ตัวอย่าง Hitbox Attributes
 
@@ -66,3 +69,33 @@ Workspace
 Client ส่งเพียงคำขอเปิด/ปิด debug และทำหน้าที่แสดงผล Server ตรวจสิทธิ์ผู้ดูแลและเป็นผู้สร้าง snapshot ของตำแหน่ง/รูปทรงเอง ระบบนี้ใช้เพื่อ debug visualization เท่านั้น ไม่เปลี่ยน hitbox จริงและไม่เพิ่มความได้เปรียบในการเล่น
 
 Client ของระบบอาวุธส่งเพียง `shotId`, `origin` และ `direction` ส่วน Server เป็นผู้คำนวณผลการชนและความเสียหายทั้งหมด
+
+## Collision Log DataStore
+
+`HitboxCollisionLogger.lua` จะถูกเรียกจาก `WeaponServer.server.lua` เฉพาะหลัง Server ยืนยันว่า Raycast ชน Humanoid ที่ถูกต้องแล้ว โดยจะเก็บข้อมูลแบบ compact เช่น:
+
+```lua
+{
+    eventId = "shot-id",
+    timestamp = 1733145600,
+    shooterUserId = 123,
+    targetUserId = 456,
+    targetModel = "Enemy",
+    weapon = "Rifle",
+    hitboxId = "enemy_head",
+    shape = "Sphere",
+    hitPart = "Head",
+    position = {x = 0, y = 5, z = 0},
+    distance = 120.5,
+    damage = 35,
+}
+```
+
+การบันทึกใช้ DataStore ชื่อ `HitboxCollisionLogs_v1` และแบ่ง key ตามชั่วโมง UTC เช่น `utc_2026120208` แต่ละ flush จะรวมได้สูงสุด 25 รายการ และเก็บไม่เกิน 1,000 รายการต่อ bucket เพื่อจำกัดขนาดข้อมูลและลด DataStore throttling
+
+ข้อควรทราบ:
+
+- การบันทึกเป็นแบบ **at-least-once** หากคำขอ DataStore ล้มเหลวอาจมีการ retry และต้อง deduplicate ด้วย `eventId` ตอนวิเคราะห์
+- DataStore ไม่เหมาะกับ analytics ปริมาณสูงมาก หากเกมมี collision จำนวนมากควรส่งไป backend/analytics service แยกต่างหาก
+- Log มาจาก Server เท่านั้น Client ไม่สามารถสร้างหรือแก้ผล collision ได้
+- ระบบ flush ทุก 15 วินาทีและพยายาม flush เพิ่มตอนเซิร์ฟเวอร์ปิด โดยมีเวลาสูงสุด 8 วินาที
