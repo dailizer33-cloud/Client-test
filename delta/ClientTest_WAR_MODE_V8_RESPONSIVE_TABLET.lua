@@ -595,13 +595,23 @@ local function layoutWindows()
         local rightX=compact and 158 or math.max(300,math.floor(v.X*0.38))
         local rightY=68
         local panelOrder={"AUTO_HITBOX","HOLD_SCREEN","TEAM_DISPLAY"}
+        local parked=false
         for _,id in ipairs(panelOrder) do
             local win=S.windows[id]
             if win then
                 local w=win.frame.AbsoluteSize.X
                 local h=win.frame.AbsoluteSize.Y
-                win.frame.Position=clampPos(rightX,rightY,w,h)
-                rightY=rightY+h+gap
+                if parked or rightY+h>v.Y-4 then
+                    parked=true
+                    win.hidden=true
+                    win.frame.Visible=false
+                    dock.Visible=true
+                else
+                    win.hidden=false
+                    win.frame.Visible=true
+                    win.frame.Position=clampPos(rightX,rightY,w,h)
+                    rightY=rightY+h+gap
+                end
             end
         end
     else
