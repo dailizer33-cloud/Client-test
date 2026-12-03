@@ -141,3 +141,38 @@ Telemetry นี้ใช้เพื่อดูแนวโน้ม เช่
 - เพิ่มหน้า Settings เมื่อมี Remote/API ฝั่ง Server สำหรับตั้งค่าอาวุธจริง
 - แสดงสถานะกระสุน/cooldown แบบ realtime หาก Server ส่งข้อมูลสถานะอาวุธเพิ่ม
 - ปรับธีม/สีให้เข้ากับเกมจริงเมื่อมี design tokens
+
+
+## Delta Android Tablet UI/Aura V4.3–V9
+
+Standalone LocalScripts for testing the touch interface on Delta Android tablets. These files are kept under `delta/` and do not modify the server-authoritative weapon or hitbox systems under `src/`.
+
+| Version | File | Scope |
+|---|---|---|
+| V4.3 | `delta/ClientTest_Delta_TouchPanel_V4_3_Global_Aura_Clean_NameTags.lua` | Team Aura Highlight, clean overhead NameTags, team-change/player lifecycle cleanup |
+| V5 | `delta/ClientTest_WAR_MODE_V5_Hitbox_UI.lua` | War Mode touch panel and Hitbox UI controls |
+| V6 | `delta/ClientTest_WAR_MODE_V6_Tactical_HUD.lua` | Tactical HUD layout and status presentation |
+| V7 | `delta/ClientTest_WAR_MODE_V7_HOLD_SCREEN.lua` | Hold Screen touch interaction and camera control |
+| V8 | `delta/ClientTest_WAR_MODE_V8_RESPONSIVE_TABLET.lua` | Responsive tablet layout for portrait and landscape |
+| V9 | `delta/ClientTest_WAR_MODE_V9_RESIZABLE_LAYOUT.lua` | Resizable windows and persisted layout when Delta file read/write functions are available |
+
+### Safety and integration boundaries
+
+- These are standalone client UI scripts. They do not call game-specific RemoteEvents or RemoteFunctions.
+- FIRE delegates to the currently equipped Tool through `Tool:Activate()`; the game remains responsible for its normal weapon behavior.
+- The Hitbox UI is a client-side control/visual interface; it does not grant server authority or change server hitboxes.
+- Aura/NameTags are client-side visualizations based on the teams and player characters visible to the client.
+- V9 layout persistence uses Delta-provided file read/write functions when both are available; otherwise the layout is session-only.
+- The UI files are intentionally isolated from `src/` so they can be tested independently before any product integration.
+
+### Delta Android tablet test checklist
+
+1. Execute each selected version on the target Roblox test experience and verify the panel appears.
+2. Test every button with touch input; confirm controls do not overlap in portrait or landscape.
+3. Drag each window, enable LOCK, and confirm locked windows cannot move.
+4. Hide and restore windows; verify STOP ALL disconnects listeners and removes only that version's UI.
+5. For V4.3, verify team assignment changes, respawns, player joins/leaves, and cleanup.
+6. For V7–V9, test Hold Screen touch start/release, camera reset behavior, orientation changes, resize, and saved-layout fallback.
+7. Confirm ordinary weapon firing remains governed by the game's existing Tool and server logic.
+
+Source inspection is not a substitute for live Delta Android runtime testing. V4.3–V9 have not been marked device-tested by this repository integration.
