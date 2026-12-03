@@ -1,4 +1,4 @@
--- Client-test | Delta Android Tablet Touch Panel V9 RESIZABLE + PERSISTENT LAYOUT
+-- Client-test | Delta Android Tablet Touch Panel V9.1 RESIZABLE + AURA FIX
 -- Touch-only controls. Independent windows support drag, lock, hide, and resize.
 -- Layout is saved with executor file APIs when available; otherwise cached for this session.
 -- FIRE delegates to the equipped Tool:Activate(); no game-specific remotes are called.
@@ -470,36 +470,73 @@ local team1Button=makeDisplayButton("team1","TEAM 1 AURA",C.green,31)
 local team2Button=makeDisplayButton("team2","TEAM 2 AURA",C.orange,75)
 makeDisplayButton("targetName","TARGET NAME",C.yellow,119)
 
--- Automatically map the first two actual game teams (alphabetical by name).
--- If Teams service is empty, derive the list from current players' Team properties.
+-- Resolve native Team objects first, then fall back to TeamColor when the
+-- experience assigns teams without populating Player.Team / Teams service.
 local function getOrderedTeams()
-    local found={}
-    for _,t in ipairs(Teams:GetTeams()) do
-        if t and not table.find(found,t) then table.insert(found,t) end
-    end
-    if #found<2 then
-        for _,p in ipairs(Players:GetPlayers()) do
-            local t=p.Team
-            if t and not table.find(found,t) then table.insert(found,t) end
+    local found, seenTeams = {}, {}
+    local function addTeam(team)
+        if team and team:IsA("Team") and not seenTeams[team] then
+            seenTeams[team] = true
+            table.insert(found, {team=team, name=team.Name})
         end
     end
-    table.sort(found,function(a,b) return string.lower(a.Name)<string.lower(b.Name) end)
+
+    for _, team in ipairs(Teams:GetTeams()) do addTeam(team) end
+    for _, p in ipairs(Players:GetPlayers()) do addTeam(p.Team) end
+
+    if #found < 2 then
+        local colorGroups = {}
+        for _, p in ipairs(Players:GetPlayers()) do
+            if not p.Team and p.Neutral == false then
+                local color = p.TeamColor
+                local colorNumber = color and color.Number
+                if colorNumber and not colorGroups[colorNumber] then
+                    colorGroups[colorNumber] = {
+                        colorNumber=colorNumber,
+                        name=color.Name
+                    }
+                end
+            end
+        end
+        for _, entry in pairs(colorGroups) do
+            table.insert(found, entry)
+        end
+    end
+
+    table.sort(found, function(a,b)
+        return string.lower(a.name) < string.lower(b.name)
+    end)
     return found
 end
 
 local teamAuraColor={[1]=C.green,[2]=C.orange}
 local teamList=getOrderedTeams()
 local teamIndex={}
+local teamColorIndex={}
 local visualObjects={}
 local playerVisualConnections={}
+
 local function rebuildTeamIndex()
     teamList=getOrderedTeams()
     teamIndex={}
-    for i,t in ipairs(teamList) do
-        if i<=2 then teamIndex[t]=i end
+    teamColorIndex={}
+    for i, entry in ipairs(teamList) do
+        if i<=2 then
+            if entry.team then teamIndex[entry.team]=i end
+            if entry.colorNumber then teamColorIndex[entry.colorNumber]=i end
+        end
     end
-    team1Button.Text="TEAM 1 • "..(teamList[1] and teamList[1].Name or "NOT FOUND").."  "..(displayState.team1 and "ON" or "OFF")
-    team2Button.Text="TEAM 2 • "..(teamList[2] and teamList[2].Name or "NOT FOUND").."  "..(displayState.team2 and "ON" or "OFF")
+    team1Button.Text="TEAM 1 • "..(teamList[1] and teamList[1].name or "NO TEAM DATA").."  "..(displayState.team1 and "ON" or "OFF")
+    team2Button.Text="TEAM 2 • "..(teamList[2] and teamList[2].name or "NO TEAM DATA").."  "..(displayState.team2 and "ON" or "OFF")
+end
+
+local function getPlayerTeamIndex(p)
+    local index = p.Team and teamIndex[p.Team]
+    if index then return index end
+    if p.Neutral == false and p.TeamColor then
+        return teamColorIndex[p.TeamColor.Number]
+    end
+    return nil
 end
 
 local function clearPlayerVisuals(p)
@@ -515,7 +552,7 @@ end
 local function applyPlayerVisuals(p)
     clearPlayerVisuals(p)
     if not S.alive or p.Parent~=Players then return end
-    local index=teamIndex[p.Team]
+    local index=getPlayerTeamIndex(p)
     if not index then return end
     local auraEnabled=(index==1 and displayState.team1) or (index==2 and displayState.team2)
     local nameEnabled=displayState.targetName
@@ -523,8 +560,9 @@ local function applyPlayerVisuals(p)
 
     local character=p.Character
     if not character then return end
+    -- Highlight belongs to the Character Model and does not need a Head.
+    -- NameTags alone wait for the Head part.
     local head=character:FindFirstChild("Head")
-    if not head then return end
     local color=teamAuraColor[index]
     local created={}
 
@@ -541,7 +579,7 @@ local function applyPlayerVisuals(p)
         table.insert(created,h)
     end
 
-    if nameEnabled then
+    if nameEnabled and head then
         local billboard=Instance.new("BillboardGui")
         billboard.Name="ClientTestTeamName"
         billboard.Adornee=head
@@ -556,7 +594,8 @@ local function applyPlayerVisuals(p)
         label.Size=UDim2.fromScale(1,1)
         label.BackgroundTransparency=1
         label.BorderSizePixel=0
-        label.Text=p.DisplayName.."  ["..(p.Team and p.Team.Name or "TEAM").."]"
+        local teamName=p.Team and p.Team.Name or (p.Neutral==false and p.TeamColor.Name) or "TEAM"
+        label.Text=p.DisplayName.."  ["..teamName.."]"
         label.TextColor3=color
         label.TextStrokeColor3=Color3.new(0,0,0)
         label.TextStrokeTransparency=0
@@ -576,6 +615,15 @@ refreshTeamVisuals=function()
     end
 end
 
+local function schedulePlayerRefresh(p)
+    task.defer(function()
+        if not S.alive then return end
+        local ch=p.Character
+        if ch then ch:WaitForChild("Head",8) end
+        if S.alive then refreshTeamVisuals() end
+    end)
+end
+
 local function watchPlayer(p)
     if playerVisualConnections[p] then return end
     playerVisualConnections[p]={}
@@ -584,21 +632,14 @@ local function watchPlayer(p)
         track(c)
     end
     addConnection(p.CharacterAdded:Connect(function()
-        task.defer(function()
-            if not S.alive then return end
-            local ch=p.Character
-            if ch then ch:WaitForChild("Head",8) end
-            if S.alive then refreshTeamVisuals() end
-        end)
+        schedulePlayerRefresh(p)
     end))
-    addConnection(p:GetPropertyChangedSignal("Team"):Connect(function()
-        if S.alive then refreshTeamVisuals() end
-    end))
-    if p.Character then
-        task.defer(function()
+    for _,property in ipairs({"Team","TeamColor","Neutral"}) do
+        addConnection(p:GetPropertyChangedSignal(property):Connect(function()
             if S.alive then refreshTeamVisuals() end
-        end)
+        end))
     end
+    if p.Character then schedulePlayerRefresh(p) end
 end
 
 for _,p in ipairs(Players:GetPlayers()) do watchPlayer(p) end
