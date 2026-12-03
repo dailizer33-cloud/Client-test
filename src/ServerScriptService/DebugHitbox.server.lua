@@ -4,7 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ADMIN_USER_IDS: {[number]: boolean} = {
-	[123456789] = true, -- เปลี่ยนเป็น UserId ของผู้พัฒนา
+	[8462718122] = true,
 }
 
 local remotesFolder = ReplicatedStorage:FindFirstChild("Remotes")
