@@ -431,7 +431,7 @@ end))
 local teamDisplayW=createWindow("TEAM_DISPLAY","SQUAD VISIBILITY",C.yellow,12,478,220,188)
 teamDisplayW.action:Destroy()
 teamDisplayW.action=nil
-local displayState={team1=false,team2=false,targetName=true}
+local displayState={team1=false,team2=false,targetName=false}
 S.displaySettings=displayState
 local refreshTeamVisuals
 local function makeDisplayButton(key,label,color,y)
@@ -576,8 +576,8 @@ local function applyPlayerVisuals(p)
         h.Adornee=character
         h.FillColor=color
         h.OutlineColor=color
-        h.FillTransparency=0.72
-        h.OutlineTransparency=0.05
+        h.FillTransparency=0.58
+        h.OutlineTransparency=0
         h.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
         h.Parent=character
         table.insert(created,h)
@@ -612,7 +612,24 @@ local function applyPlayerVisuals(p)
     visualObjects[p]=created
 end
 
+-- Full refreshes are coalesced so bursts of Team/Teams events do not
+-- repeatedly destroy and recreate every player's visual objects.
+local fullRefreshPending=false
+local function scheduleFullAuraRefresh()
+    if fullRefreshPending or not S.alive then return end
+    fullRefreshPending=true
+    task.delay(0.12,function()
+        fullRefreshPending=false
+        if not S.alive then return end
+        rebuildTeamIndex()
+        for _,p in ipairs(Players:GetPlayers()) do
+            applyPlayerVisuals(p)
+        end
+    end)
+end
+
 refreshTeamVisuals=function()
+    if not S.alive then return end
     rebuildTeamIndex()
     for _,p in ipairs(Players:GetPlayers()) do
         applyPlayerVisuals(p)
@@ -621,10 +638,23 @@ end
 
 local function schedulePlayerRefresh(p)
     task.defer(function()
-        if not S.alive then return end
-        local ch=p.Character
-        if ch then ch:WaitForChild("Head",8) end
-        if S.alive then refreshTeamVisuals() end
+        if not S.alive or p.Parent~=Players then return end
+        local character=p.Character
+        if not character then
+            applyPlayerVisuals(p)
+            return
+        end
+
+        -- Apply Aura immediately; do not block on Head availability.
+        applyPlayerVisuals(p)
+
+        -- NameTag can be added after Head streams in, without delaying Aura.
+        if displayState.targetName and not character:FindFirstChild("Head") then
+            local head=character:WaitForChild("Head",5)
+            if head and S.alive and p.Parent==Players and p.Character==character then
+                applyPlayerVisuals(p)
+            end
+        end
     end)
 end
 
@@ -640,7 +670,7 @@ local function watchPlayer(p)
     end))
     for _,property in ipairs({"Team","TeamColor","Neutral"}) do
         addConnection(p:GetPropertyChangedSignal(property):Connect(function()
-            if S.alive then refreshTeamVisuals() end
+            if S.alive then scheduleFullAuraRefresh() end
         end))
     end
     if p.Character then schedulePlayerRefresh(p) end
@@ -649,7 +679,7 @@ end
 for _,p in ipairs(Players:GetPlayers()) do watchPlayer(p) end
 track(Players.PlayerAdded:Connect(function(p)
     watchPlayer(p)
-    task.defer(function() if S.alive then refreshTeamVisuals() end end)
+    scheduleFullAuraRefresh()
 end))
 track(Players.PlayerRemoving:Connect(function(p)
     clearPlayerVisuals(p)
@@ -660,13 +690,13 @@ track(Players.PlayerRemoving:Connect(function(p)
         end
     end
     playerVisualConnections[p]=nil
-    task.defer(function() if S.alive then refreshTeamVisuals() end end)
+    scheduleFullAuraRefresh()
 end))
 track(Teams.ChildAdded:Connect(function()
-    if S.alive then refreshTeamVisuals() end
+    scheduleFullAuraRefresh()
 end))
 track(Teams.ChildRemoved:Connect(function()
-    if S.alive then refreshTeamVisuals() end
+    scheduleFullAuraRefresh()
 end))
 refreshTeamVisuals()
 
