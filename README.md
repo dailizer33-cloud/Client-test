@@ -154,7 +154,7 @@ Standalone LocalScripts for testing the touch interface on Delta Android tablets
 | V6 | `delta/ClientTest_WAR_MODE_V6_Tactical_HUD.lua` | Tactical HUD layout and status presentation |
 | V7 | `delta/ClientTest_WAR_MODE_V7_HOLD_SCREEN.lua` | Hold Screen touch interaction and camera control |
 | V8 | `delta/ClientTest_WAR_MODE_V8_RESPONSIVE_TABLET.lua` | Responsive tablet layout for portrait and landscape |
-| V9 | `delta/ClientTest_WAR_MODE_V9_RESIZABLE_LAYOUT.lua` | Resizable windows and persisted layout when Delta file read/write functions are available |
+| V9.1 | `delta/ClientTest_WAR_MODE_V9_RESIZABLE_LAYOUT.lua` | V9 layout plus Team/TeamColor fallback, Head-independent Aura, and player lifecycle refresh |
 
 ### Safety and integration boundaries
 
