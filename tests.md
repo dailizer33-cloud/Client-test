@@ -29,3 +29,33 @@ Server spec ใช้ Player ที่มีอยู่ใน test session เ�
 Server ไม่สามารถเรียก `FireRequest:FireServer()` แทน Client ได้ ดังนั้น client spec ต้องรันใน client context จริง
 
 > ข้อควรระวัง: TestEZ runner ต้องถูกติดตั้ง/แมปเข้ากับ place แยกจาก gameplay code และไม่ควรใช้ test spec เป็น LocalScript/Script ที่รันอัตโนมัติใน production.
+
+## Client Controls menu (Studio manual checklist)
+
+โปรเจกต์นี้ไม่มี Roblox runtime ใน sandbox จึงรัน TestEZ หรือทดสอบ UI จริงจากที่นี่ไม่ได้ กรุณาทดสอบใน Studio ดังนี้:
+
+1. **เปิด/ปิดเมนู**
+   - กด `M` หรือปุ่ม “เมนู (M)” มุมขวาล่าง → เมนูปรากฏ/หาย
+   - ปุ่ม ✕ ใน header ปิดเมนูได้
+
+2. **สลับหน้า**
+   - Dashboard / Controls / Debug เปลี่ยนเนื้อหาได้
+   - เนื้อหาเลื่อนได้บนหน้าจอเล็ก (ScrollingFrame)
+
+3. **สถานะอาวุธ (Dashboard)**
+   - ไม่ถือ Tool → แสดง “ไม่มี Tool ติดตัว”
+   - ถือ Tool ชื่อ `Blaster` หรือ `Rifle` → แสดง damage / cooldown / range ตาม `WeaponServer`
+   - ถือ Tool ชื่ออื่น → แจ้งว่าไม่อยู่ในรายการ Server
+
+4. **สิทธิ์ Debug**
+   - ตั้ง `ADMIN_USER_IDS` ใน `DebugHitbox.server.lua` เป็น UserId จริงของผู้ทดสอบ
+   - ผู้ใช้ทั่วไปกด Debug → สถานะ “กำลังตรวจสอบ...” แล้วกลับเป็นปิด (หรือหมดเวลา) โดยไม่แสดงเปิดสำเร็จ
+   - Admin กด Debug → ได้รับ snapshot และสถานะเปิด พร้อมจำนวน hitboxes
+   - ปิด Debug แล้ว visualizer ถูกเคลียร์
+
+5. **ไม่มีการอ้างสิทธิ์เอง**
+   - Client ไม่ตั้ง `enabled = true` ก่อนได้รับ `DebugHitboxSnapshot`
+   - ปุ่มถูก disable ระหว่าง pending เพื่อป้องกันการกดซ้ำ
+
+6. **Cleanup**
+   - ทำลาย LocalScript / ออกจากเกม → ไม่ค้าง connection หรือ ScreenGui
