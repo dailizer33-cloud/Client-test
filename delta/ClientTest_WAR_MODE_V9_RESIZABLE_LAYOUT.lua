@@ -477,7 +477,11 @@ local function getOrderedTeams()
     local function addTeam(team)
         if team and team:IsA("Team") and not seenTeams[team] then
             seenTeams[team] = true
-            table.insert(found, {team=team, name=team.Name})
+            table.insert(found, {
+                team=team,
+                name=team.Name,
+                colorNumber=team.TeamColor and team.TeamColor.Number
+            })
         end
     end
 
