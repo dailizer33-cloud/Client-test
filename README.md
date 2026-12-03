@@ -13,6 +13,25 @@
 - Server บันทึก collision log ที่ยืนยันแล้วลง DataStore แบบ batch เพื่อวิเคราะห์ย้อนหลัง
 - Client ส่ง telemetry แบบจำกัดความถี่เพื่อช่วยวิเคราะห์ prediction และความผิดปกติ โดย Server เป็นผู้ validate และบันทึก
 
+## เมนูควบคุม (Client Controls)
+
+`HitboxDebugController.client.lua` สร้างเมนูโมเดิร์นที่เปิด/ปิดด้วยปุ่มมุมขวาล่างหรือคีย์ **M**
+
+| หน้า | เนื้อหา |
+|------|--------|
+| **Dashboard** | สถานะอาวุธปัจจุบัน (ชื่อ Tool + ค่า damage/cooldown/range จากรายการที่ Server รู้จัก) และหมายเหตุความปลอดภัย |
+| **Controls** | วิธีใช้งานเมนูและข้อจำกัด (ยังไม่มีหน้า Settings เพราะยังไม่มี API ฝั่ง Server) |
+| **Debug** | ปุ่มเปิด/ปิด Hitbox Debug ที่รอ snapshot จาก Server ก่อนแสดงผลสำเร็จ — ไม่แสดงสถานะเปิดเองหาก Server ไม่ยืนยัน |
+
+หลักการสำคัญ:
+
+- ใช้เฉพาะ Remote และข้อมูลที่มีจริง (`DebugHitboxRequest` / `DebugHitboxSnapshot`, Tool บนตัวละคร, รายการอาวุธใน `WeaponServer`)
+- ปุ่ม Debug เข้าสู่สถานะ “กำลังตรวจสอบ...” จนได้รับ snapshot หรือหมดเวลา (3 วินาที) จึงไม่ปล่อยให้ผู้ใช้กดซ้ำและไม่อ้างสิทธิ์ Admin เอง
+- เนื้อหาเลื่อนได้บนมือถือผ่าน `ScrollingFrame`
+- Connection lifecycle จัดการด้วย `Maid` และตัดเมื่อ Script ถูกทำลาย
+
+อาวุธที่รองรับการแสดงสถานะ (อ่านอย่างเดียว): `Blaster`, `Rifle` — หากถือ Tool อื่นจะแจ้งว่าไม่อยู่ในรายการ Server
+
 ## โครงสร้าง
 
 ```text
@@ -116,3 +135,9 @@ Client ไม่สามารถเขียน DataStore โดยตรง�
 ข้อมูลถูกจำกัดคิวและความถี่ที่ Client ก่อนส่งผ่าน `ClientProtectionEvent` จากนั้น `ClientProtectionReceiver.server.lua` จะตรวจชนิด event, จำกัดความถี่ซ้ำฝั่ง Server, ตัดข้อความให้สั้น และส่งเข้า `HitboxCollisionLogger` ด้วย `source = "client_telemetry"`
 
 Telemetry นี้ใช้เพื่อดูแนวโน้ม เช่น prediction ถูกปฏิเสธบ่อยผิดปกติ, payload ที่ไม่ตรง schema หรือ lifecycle ที่ cleanup ไม่ครบ ไม่ควรใช้ event จาก Client เพียงอย่างเดียวเพื่อ kick, ban หรือสรุปว่าเป็นการโกง ต้องใช้หลักฐานจาก Server-authoritative validation ประกอบเสมอ
+
+## แนวทางต่อยอด
+
+- เพิ่มหน้า Settings เมื่อมี Remote/API ฝั่ง Server สำหรับตั้งค่าอาวุธจริง
+- แสดงสถานะกระสุน/cooldown แบบ realtime หาก Server ส่งข้อมูลสถานะอาวุธเพิ่ม
+- ปรับธีม/สีให้เข้ากับเกมจริงเมื่อมี design tokens
